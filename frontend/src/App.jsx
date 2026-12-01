@@ -3,41 +3,55 @@ import { useState } from 'react';
 import { useEffect } from 'react';
 
 function App() {
-
-  const [products, setProducts] = useState([
-    { id: 1, name: "Laptop", price: 200 },
-    { id: 2, name: "Mouse", price: 50 },
-    { id: 3, name: "Keyboard", price: 100 }
-  ]);
-
+  const [products, setProducts] = useState([]);
   
   const handleIncreasePrice = (id) => {
     console.log("Info: Requested increase price for Product Id = " + id);
-    setProducts(previousProducts => {
-      return previousProducts.map(product => {
 
-        // Hvis product.id er lig med id:
-        // Returnér et nyt produkt med en prisforhøjelse på 50 kr.
-        if (product.id === id) {
-          return { ...product, price: product.price + 50 };
-        }
-        // Ellers:
-        // Returnér det uændrede produkt.
-        else {
-          return { ...product};
-        }
+    const product = products.find(p => p.id === id);
+    const newPrice = product.price + 50;
+
+    fetch(`http://localhost:5000/api/products/${id}/price`, {
+      method: "PATCH",
+      headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ newPrice: newPrice })
+      })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("HTTP error: " + response.status);
+      }
+
+      setProducts(previousProducts => {
+        return previousProducts.map(product => {
+          if (product.id === id) {
+            return { ...product, price: newPrice };
+          } else {
+            return product;
+          }
+        });
       });
-    });
+    })
+    .catch((error) => console.error("Failed to update product price", error));
   };
+
   const totalValue = products.reduce(
     (sum, product) => sum + product.price, 0
   );
+
   useEffect(() => {
-        console.log("App mounted");
-    }, []);
-    useEffect(() => {
-        console.log("Products changed");
-    }, [products]);
+    fetch("http://localhost:5000/api/products")
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("HTTP error: " + response.status);
+        }
+        return response.json();
+      })
+      .then((data) => setProducts(data))
+      .catch((error) => console.error("Failed to fetch products", error));
+  }, []);
+
   return (
     <section id="center">
       <div>

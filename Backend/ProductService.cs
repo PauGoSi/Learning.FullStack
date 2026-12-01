@@ -32,6 +32,19 @@ namespace Learning
             return _products.Find(p => p.Id == id);
         }
 
+        public bool UpdateProductPrice(int id, decimal newPrice)
+        {
+            var product = GetProductById(id);
+            if (product == null)
+            {
+                return false;
+            }
+
+            product.Price = newPrice;
+            return true;
+        }
+
+
         public decimal GetTotalValue()
         {
             decimal totalValue = 0;
